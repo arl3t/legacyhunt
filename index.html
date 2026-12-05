@@ -1,516 +1,171 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LegacyHunt — Threat Monitoring & Response</title>
-<meta name="description" content="LegacyHunt: SOC on-premise. Detecta en todas tus fuentes, prioriza con un motor que se calibra solo y caza sobre tu propio dato. Preguntale a Arlet, tu asistente SOC. IA local, human-on-the-loop.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="LegacyHunt — Threat Monitoring & Response">
-<meta property="og:description" content="SOC on-premise: deteccion multi-fuente, priorizacion que se auto-calibra, threat hunting con hipotesis e IA local. Human-on-the-loop.">
-<meta property="og:url" content="https://arl3t.github.io/web2/">
-<meta property="og:locale" content="es_ES">
-<meta name="theme-color" content="#0a0e14">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LegacyHunt — Plataforma XDR / SOC operable por IA</title>
+<meta name="description" content="LegacyHunt es la plataforma XDR/SOC que correlaciona EDR, SIEM, firewall, vulnerabilidades y vigilancia; caza amenazas, puntúa, abre casos y contiene — con IA y gobierno, bajo contrato pull-only.">
 <style>
-/* ═══ Fuente self-hosted ═══ */
-@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url(fonts/dmsans.woff2) format('woff2')}
-
-/* ═══ MARCA LegacyHunt — slate oscuro + verde neon + teal ═══ */
-:root{
-  --bg:#0a0e14; --bg2:#070a10; --white:#ffffff;
-  --dim:#9fb0c3; --silver:#c4d0dd; --faint:#6b7a8d;
-  --green:#4ade80;   /* primario — marca, CTA, escudo */
-  --teal:#5eead4;    /* secundario — etiquetas, isotipo */
-  --line:rgba(255,255,255,.09);
-  --font:'DM Sans',Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
-  --max:1200px;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--white);font-family:var(--font);font-weight:400;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-::selection{background:var(--green);color:#06210a}
-
-#amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 28px;position:relative;z-index:1}
-section{padding:clamp(56px,8vw,96px) 0;position:relative}
-
-/* Tipografia — CONTENIDA */
-.eyebrow{color:var(--teal);font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
-h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.15}
-.display{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.12}
-.h-lg{font-size:clamp(1.6rem,3.2vw,2.25rem)}
-.h{font-size:clamp(1.4rem,2.6vw,1.9rem)}
-.h-sm{font-size:clamp(1.2rem,2vw,1.5rem);font-weight:600}
-.green{color:var(--green)} .teal{color:var(--teal)}
-.body{font-size:16.5px;font-weight:400;line-height:1.62;color:var(--silver)}
-.body.dim{color:var(--dim)}
-.lead{max-width:480px}
-.mt{margin-top:18px} .mt-s{margin-top:12px}
-
-/* Botones */
-.pill{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#06210a;font-weight:700;font-size:13.5px;letter-spacing:.02em;padding:12px 20px;border-radius:10px;cursor:pointer;border:none;transition:.2s}
-.pill:hover{transform:translateY(-2px);box-shadow:0 12px 30px -14px var(--green)}
-.ghost{display:inline-flex;align-items:center;gap:7px;color:var(--white);font-weight:600;font-size:13.5px;cursor:pointer;background:none;border:none;transition:.2s}
-.ghost:hover{color:var(--green)}
-.actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:28px}
-
-/* Dos columnas */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,64px);align-items:center}
-.two.rev .col-a{order:2} .two.rev .col-b{order:1}
-
-/* Nav */
-nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .row{max-width:var(--max);margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.01em}
-.brand svg{width:28px;height:28px;flex:none}
-.navlinks{display:flex;gap:26px;align-items:center}
-.navlinks a{color:var(--dim);font-size:13.5px;font-weight:600;transition:.2s}
-.navlinks a:hover,.navlinks a.now{color:var(--white)}
-.menu-toggle{display:none;background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer}
-
-/* Hero */
-.hero{padding-top:clamp(32px,5vw,56px);padding-bottom:clamp(48px,7vw,84px)}
-.hero-canvas{width:100%;height:clamp(280px,34vw,420px);display:block}
-
-/* Disciplinas */
-.disc{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(28px,4vw,44px);margin-top:clamp(36px,5vw,52px)}
-.disc .row{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
-.disc .idx{font-size:26px;font-weight:700;line-height:1;color:var(--teal);letter-spacing:-.02em}
-.disc .row .body{margin-top:8px;max-width:420px}
-
-/* Pipeline */
-.flow{display:flex;flex-wrap:wrap;gap:12px 10px;margin-top:32px;align-items:baseline}
-.flow .step{font-size:15px;font-weight:600}
-.flow .arw{color:var(--green);font-size:1.05rem}
-.flow .lbl{display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
-
-/* Detalle */
-.detail{display:grid;gap:20px}
-.detail .d .k{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:5px}
-.detail .d .v{font-size:16px;font-weight:600}
-.detail .d p{color:var(--dim);margin-top:3px;font-size:14.5px}
-
-/* Capacidades */
-.caplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:clamp(24px,3vw,36px);margin-top:44px}
-.capitem{border-top:1px solid var(--line);padding-top:16px}
-.capitem .k{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:7px}
-.capitem .n{font-size:17px;font-weight:700;letter-spacing:-.01em}
-.capitem p{color:var(--dim);margin-top:6px;font-size:14.5px;line-height:1.5}
-
-/* Integraciones */
-.integ{margin-top:22px;display:flex;flex-wrap:wrap;gap:9px}
-.integ span{font-size:13.5px;font-weight:500;color:var(--silver);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
-
-/* Arquitectura */
-.layers{display:grid;gap:2px;margin-top:6px}
-.layer{padding:14px 0;border-bottom:1px solid var(--line)}
-.layer:last-child{border-bottom:none}
-.layer .k{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:3px}
-.layer .n{font-size:16px;font-weight:600}
-.layer p{color:var(--dim);font-size:13.5px;margin-top:2px}
-
-/* Gobernanza */
-.gov3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3vw,40px);margin-top:40px}
-.gov3 .g .k{color:var(--teal);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
-.gov3 .g .n{font-size:16px;font-weight:700}
-.gov3 .g p{color:var(--dim);font-size:14.5px;margin-top:5px}
-
-/* CTA final */
-.final{text-align:center}
-.final .actions{justify-content:center}
-
-/* Footer */
-footer{padding:48px 0 40px;border-top:1px solid var(--line)}
-footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;align-items:center}
-footer img{height:44px;width:auto;opacity:.95}
-footer .fl{color:var(--faint);font-size:12.5px;font-weight:500}
-
-/* Arlet */
-#arlet-fab{position:fixed;right:22px;bottom:22px;z-index:60}
-#arlet-panel{position:fixed;right:22px;bottom:82px;z-index:61;width:min(370px,calc(100vw - 28px));max-height:min(600px,calc(100vh - 120px));background:var(--bg2);border-radius:18px;
-  box-shadow:0 0 0 1px rgba(94,234,212,.28),0 24px 70px rgba(0,0,0,.6),0 0 60px -34px var(--teal);
-  display:none;flex-direction:column;overflow:hidden}
-#arlet-panel.open{display:flex}
-.ah{padding:15px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.ah svg{width:24px;height:24px;flex:none}
-.ah .t{font-size:14.5px;font-weight:700}
-.ah .t small{display:block;color:var(--dim);font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:1px}
-.ah .x{margin-left:auto;background:none;border:none;color:var(--dim);cursor:pointer;font-size:1.1rem;line-height:1}
-.ah .x:hover{color:#fff}
-#arlet-log{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
-.msg{font-size:14px;line-height:1.5;max-width:90%}
-.msg.a .who{color:var(--teal);font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:4px}
-.msg.u{align-self:flex-end;background:rgba(255,255,255,.06);padding:8px 12px;border-radius:14px 14px 4px 14px}
-.msg .go{margin-top:9px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px 8px}
-.chips button{background:none;border:1px solid rgba(94,234,212,.35);color:#fff;font-family:inherit;font-size:12px;font-weight:500;padding:6px 11px;border-radius:9999px;cursor:pointer;transition:.18s}
-.chips button:hover{border-color:var(--teal);background:rgba(94,234,212,.1)}
-.ainput{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
-.ainput input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9999px;color:#fff;font-family:inherit;font-size:13.5px;padding:10px 14px;outline:none}
-.ainput input:focus{border-color:var(--teal)}
-.ainput input::placeholder{color:var(--faint)}
-.ainput .send{background:var(--green);border:none;color:#06210a;width:40px;height:40px;border-radius:9999px;cursor:pointer;font-size:1rem;flex:none;transition:.2s}
-.ainput .send:hover{transform:scale(1.06)}
-
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-@media(max-width:840px){
-  .navlinks{display:none;position:absolute;top:60px;left:16px;right:16px;flex-direction:column;align-items:flex-start;gap:16px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
-  .navlinks.open{display:flex}
-  .menu-toggle{display:block}
-  .two,.disc,.gov3{grid-template-columns:1fr;gap:28px}
-  .two.rev .col-a,.two.rev .col-b{order:0}
-}
+  :root{
+    --bg:#05060f; --bg2:#0a0e1c; --panel:#0c1326; --panel2:#0d1c36;
+    --border:#1b2742; --border-glow:rgba(20,233,200,.22);
+    --text:#d9e6fb; --dim:#8aa0c4; --faint:#5f78a3;
+    --cyan:#14E9C8; --cyan-txt:#49f0d6; --green:#7CFF4D; --green-txt:#8dff63; --amber:#FFB74D; --red:#FF4D6E;
+    --accent:var(--cyan); --accent-txt:var(--cyan-txt);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,rgba(20,233,200,.08),transparent 60%),var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-txt);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header.nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(8px);background:rgba(5,6,15,.72);border-bottom:1px solid var(--border)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.3px}
+  .brand svg{width:22px;height:22px;color:var(--accent)}
+  .brand b{color:var(--accent-txt)}
+  .nav-links{display:flex;gap:22px;font-size:14px;color:var(--dim)}
+  .nav-links a{color:var(--dim)}
+  .nav-links a:hover{color:var(--text);text-decoration:none}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid var(--border);color:var(--text);background:transparent;cursor:pointer}
+  .btn.primary{background:linear-gradient(180deg,var(--accent),#0fc3a7);color:#04120f;border-color:transparent}
+  .btn:hover{border-color:var(--accent)}
+  .hero{padding:84px 0 56px;text-align:center}
+  .kick{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-txt);border:1px solid var(--border-glow);border-radius:999px;padding:6px 14px;margin-bottom:22px}
+  .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:0 0 18px;font-weight:850;letter-spacing:-.5px}
+  .hero h1 .g{color:var(--accent-txt)}
+  .hero p.lead{font-size:clamp(17px,2.4vw,21px);color:var(--dim);max-width:730px;margin:0 auto 30px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  section{padding:56px 0;border-top:1px solid var(--border)}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-txt);margin:0 0 10px}
+  h2.sec{font-size:clamp(26px,4vw,38px);margin:0 0 14px;font-weight:820;letter-spacing:-.3px}
+  .sub{color:var(--dim);max-width:730px;margin:0 0 30px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 1px rgba(20,233,200,.05),0 10px 30px -18px #000}
+  .card .ico{width:30px;height:30px;color:var(--accent-txt)}
+  .card h3{margin:4px 0 2px;font-size:17px}
+  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-txt);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--border));border-radius:999px;padding:3px 9px}
+  .quote{background:linear-gradient(180deg,rgba(20,233,200,.05),transparent);border:1px solid var(--border-glow);border-radius:18px;padding:34px}
+  .quote blockquote{margin:0;font-size:clamp(19px,3vw,26px);line-height:1.4;font-weight:600}
+  .quote blockquote .g{color:var(--accent-txt)}
+  .quote .src{margin-top:14px;color:var(--dim);font-family:var(--mono);font-size:13px}
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center}
+  @media(max-width:760px){.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg);margin:0 auto}}
+  .flow .node{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center}
+  .flow .node b{display:block;font-size:17px;margin-bottom:4px}
+  .flow .node span{color:var(--dim);font-size:13.5px}
+  .flow .arrow{color:var(--accent);font-size:26px;text-align:center}
+  .list{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
+  @media(max-width:560px){.list{grid-template-columns:1fr}}
+  .list li{color:var(--dim);font-size:15px;position:relative;padding-left:24px}
+  .list li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  footer{border-top:1px solid var(--border);padding:40px 0;color:var(--dim);font-size:14px}
+  .foot-in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+  .center{text-align:center}
 </style>
 </head>
 <body>
-<canvas id="amb" aria-hidden="true"></canvas>
 
-<!-- ═══ NAV ═══ -->
-<nav>
-  <div class="row">
-    <a href="#top" class="brand" aria-label="LegacyHunt">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a0e14"/><path d="M8 20 L16 8 L24 20 Z" stroke="#5eead4" stroke-width="2" fill="none"/><circle cx="16" cy="18" r="2" fill="#5eead4"/></svg>
-      <span>LegacyHunt</span>
-    </a>
-    <button class="menu-toggle" aria-label="Menu" onclick="document.getElementById('nl').classList.toggle('open')">☰</button>
-    <div class="navlinks" id="nl">
-      <a href="#plataforma">Plataforma</a>
-      <a href="#pipeline">Pipeline</a>
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      Legacy<b>Hunt</b>
+    </div>
+    <nav class="nav-links">
+      <a href="#que-es">Qué es</a>
       <a href="#capacidades">Capacidades</a>
-      <a href="#arquitectura">Arquitectura</a>
-      <a class="pill" href="mailto:info@legacy-roots.net?subject=Solicitar%20acceso%20a%20LegacyHunt">Solicitar acceso</a>
-    </div>
-  </div>
-</nav>
-
-<!-- ═══ HERO ═══ -->
-<header class="hero" id="top">
-  <div class="wrap two">
-    <div class="col-a">
-      <p class="eyebrow">Threat Monitoring &amp; Response · on-premise</p>
-      <h1 class="display mt">Tu SOC ya tiene la respuesta. Preguntale a <span class="green">Arlet</span>.</h1>
-      <p class="body dim lead mt">LegacyHunt detecta en todas tus fuentes, prioriza con un motor que <span style="color:#fff;font-weight:600">se calibra solo</span> y caza sobre tu propio dato. Arlet, tu asistente SOC, te lleva directo a lo que buscas.</p>
-      <div class="actions">
-        <a class="pill" href="mailto:info@legacy-roots.net?subject=Solicitar%20acceso%20a%20LegacyHunt">Solicitar acceso</a>
-        <button class="ghost" onclick="Arlet.open()">Preguntar a Arlet →</button>
-      </div>
-    </div>
-    <div class="col-b">
-      <canvas id="brain" class="hero-canvas" aria-hidden="true"></canvas>
-    </div>
+      <a href="#contrato">Contrato</a>
+      <a href="#ecosistema">Ecosistema</a>
+    </nav>
   </div>
 </header>
 
-<!-- ═══ PLATAFORMA ═══ -->
-<section id="plataforma">
-  <div class="wrap two">
-    <div class="col-a">
-      <p class="eyebrow">Que hace</p>
-      <h2 class="h-lg mt">Del log crudo al caso cerrado.</h2>
-    </div>
-    <div class="col-b">
-      <p class="body dim">Un SOC completo sobre una sola plataforma: correlaciona tus fuentes, extrae y enriquece indicadores, decide con un motor de scoring versionado, caza sobre tu propio dato y propone la respuesta. Y un lazo de aprendizaje que lo hace mejor con cada caso que un humano etiqueta. Todo corriendo en tu casa — la IA tambien.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ DISCIPLINAS ═══ -->
-<section>
-  <div class="wrap">
-    <p class="eyebrow">Cuatro disciplinas, una plataforma</p>
-    <div class="disc">
-      <div class="row"><div class="idx">01</div><div><h3 class="h-sm">Detectar</h3><p class="body">Correlacion de todas tus fuentes de seguridad, con extraccion de indicadores y enriquecimiento automatico contra inteligencia de amenazas.</p></div></div>
-      <div class="row"><div class="idx">02</div><div><h3 class="h-sm">Priorizar</h3><p class="body">Un motor de scoring que pondera evidencia, tecnicas, contexto e inteligencia — y se afina solo con los veredictos del analista. Deja subir lo critico y calla el ruido.</p></div></div>
-      <div class="row"><div class="idx">03</div><div><h3 class="h-sm">Cazar</h3><p class="body">Busqueda proactiva sobre tu propio dato con hipotesis dirigidas a los puntos ciegos, baseline de novedad y una memoria que recuerda al mismo actor.</p></div></div>
-      <div class="row"><div class="idx">04</div><div><h3 class="h-sm">Responder</h3><p class="body">Contencion propuesta sobre el host real, cierre automatico de lo obvio con doble llave, y cada accion auditada. La IA propone; el humano decide.</p></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ PIPELINE ═══ -->
-<section id="pipeline">
-  <div class="wrap">
-    <p class="eyebrow">De punta a punta</p>
-    <h2 class="h mt">El pipeline de deteccion, de punta a punta.</h2>
-    <div class="flow">
-      <span class="step"><span class="lbl">01 Ingesta</span>todas tus fuentes de seguridad</span>
-      <span class="arw">→</span>
-      <span class="step"><span class="lbl">02 Consolidacion</span>un unico repositorio de datos</span>
-      <span class="arw">→</span>
-      <span class="step"><span class="lbl">03 Enriquecimiento</span>contexto de inteligencia de amenazas</span>
-      <span class="arw">→</span>
-      <span class="step"><span class="lbl">04 Priorizacion</span>scoring por riesgo</span>
-      <span class="arw">→</span>
-      <span class="step"><span class="lbl">05 Casos</span>agrupacion y deduplicacion</span>
-      <span class="arw">→</span>
-      <span class="step"><span class="lbl">06 Respuesta</span>veredicto y contencion</span>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ CALIBRADOR ═══ -->
-<section id="calibrador">
-  <div class="wrap two">
-    <div class="col-a">
-      <p class="eyebrow">Priorizacion que aprende</p>
-      <h2 class="h-lg mt">Un motor que se afina solo.</h2>
-      <p class="body dim lead mt">Aprende de los veredictos de tus analistas: premia lo que confirma incidentes reales y explora lo que apenas viste. Propone ajustes trazables — sin cambiar nada hasta que un humano aprueba.</p>
-    </div>
-    <div class="col-b">
-      <div class="detail">
-        <div class="d"><div class="k">Aprende del valor</div><div class="v">premia lo que confirma incidentes, penaliza el falso positivo</div></div>
-        <div class="d"><div class="k">Te guia</div><div class="v">te dice que revisar para reducir la incertidumbre</div></div>
-        <div class="d"><div class="k">Publicacion segura</div><div class="v">cada cambio se valida y exige doble aprobacion</div></div>
+<main>
+  <section class="hero" style="border-top:0">
+    <div class="wrap">
+      <span class="kick">SOC / XDR · threat hunting operable por IA</span>
+      <h1>Correlaciona, investiga y responde<br>— <span class="g">a escala de flota</span>.</h1>
+      <p class="lead">LegacyHunt es la plataforma <b>XDR/SOC</b> que reúne muchas fuentes —EDR, SIEM, firewall, vulnerabilidades, vigilancia—, <b>caza amenazas</b>, las puntúa, abre casos y contiene. Multi-organización, operable por IA, bajo un contrato <b>pull-only</b>.</p>
+      <div class="cta">
+        <a class="btn primary" href="#capacidades">Ver capacidades</a>
+        <a class="btn" href="#ecosistema">El ecosistema</a>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ═══ HUNTING ═══ -->
-<section id="hunting">
-  <div class="wrap two rev">
-    <div class="col-a">
-      <div class="detail">
-        <div class="d"><div class="k">Ciclo de caza</div><div class="v">aprender, observar, comprobar y guardar el hallazgo</div></div>
-        <div class="d"><div class="k">Puntos ciegos</div><div class="v">lo ruidoso o poco cubierto se vuelve hipotesis de caza</div></div>
-        <div class="d"><div class="k">Sobre tu propio dato</div><div class="v">baseline de novedad, pivotes y tecnicas de adversario</div></div>
+  <section id="que-es">
+    <div class="wrap">
+      <p class="eyebrow">Qué es</p>
+      <h2 class="sec">El cerebro que correlaciona</h2>
+      <p class="sub">Un sensor solo ve su rincón. LegacyHunt reúne las señales de muchas fuentes y hosts, las normaliza, correlaciona y prioriza, y convierte hallazgos dispersos en <b>casos</b> accionables. Opera varias organizaciones y clústeres desde una misma plataforma, cada una aislada.</p>
+      <div class="grid">
+        <div class="card"><span class="pill">Multi-fuente</span><h3>Todo en un lago</h3><p>Ingesta de EDR/XDR, SIEM (Wazuh), firewall, vulnerabilidades y vigilancia a un lago propio (Iceberg/Trino) consultable por hunting y por IA.</p></div>
+        <div class="card"><span class="pill">Multi-org</span><h3>Flota aislada</h3><p>Despliegue dedicado por cliente, con gobierno multi-organización: cada tenant con su alcance, atribución y datos separados.</p></div>
+        <div class="card"><span class="pill">MCP</span><h3>Operable por IA</h3><p>Expone caza, casos, puntuación y contención por MCP: un agente razona y ejecuta, con el humano aprobando lo de impacto.</p></div>
       </div>
     </div>
-    <div class="col-b">
-      <p class="eyebrow">Threat hunting + hipotesis</p>
-      <h2 class="h-lg mt">Caza dirigida a lo que no ves.</h2>
-      <p class="body dim lead mt">El generador de hipotesis convierte los puntos ciegos del calibrador en cazas accionables sobre tu propio dato. Cierra el circulo: calibrador → hipotesis → caza → etiqueta → recalibra.</p>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- ═══ IA LOCAL ═══ -->
-<section id="arlet">
-  <div class="wrap two">
-    <div class="col-a">
-      <p class="eyebrow">IA local</p>
-      <h2 class="h-lg mt">Analistas que corren en tu casa.</h2>
-      <p class="body dim lead mt">Veredicto continuo, triage, sugerencia de lecciones y narrativa ejecutiva — con la IA corriendo en tu propia infraestructura. Ni un dato sale a la nube. La misma inteligencia que responde a Arlet en esta pagina.</p>
-    </div>
-    <div class="col-b">
-      <div class="detail">
-        <div class="d"><div class="k">Sin nube</div><div class="v">la IA corre en tu propia infraestructura</div></div>
-        <div class="d"><div class="k">Bajo tu control</div><div class="v">eliges el modelo y cuando actua</div></div>
-        <div class="d"><div class="k">Nunca cierra sola</div><div class="v">la IA propone, la decision es siempre humana</div></div>
+  <section id="capacidades">
+    <div class="wrap">
+      <p class="eyebrow">Capacidades</p>
+      <h2 class="sec">De la señal a la respuesta</h2>
+      <div class="grid">
+        <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><h3>Threat hunting</h3><p>Caza sobre el lago con generación de consultas por hipótesis (Trino), más la caza permanente de los sensores.</p></div>
+        <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><h3>Casos y scoring</h3><p>Puntuación determinista (v4) con calibración que aprende de los outcomes humanos; triage, SLA y cola de trabajo.</p></div>
+        <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9 8 10 4.6-1 8-5 8-10V6l-8-4Z"/></svg><h3>Contención autónoma</h3><p>Respuesta por anillos (sombra → enforce) con frenos automáticos; órdenes al endpoint por canal firmado.</p></div>
+        <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><h3>Vigilancia</h3><p>Monitoreo continuo de superficie: filtraciones, typosquatting, certificados, exposición — correlacionado con los casos.</p></div>
+        <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3M12 13.5v2"/></svg><h3>Correlación y grafo</h3><p>Grafo de investigación por caso y memoria (Neo4j); dedup y vistas unificadas por fuente.</p></div>
+        <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-6 3 4 5-7"/></svg><h3>Informes y KPIs</h3><p>Informes consolidados (Word/PDF) y tableros de flota: versiones, FP, carga — para operación y para el CISO.</p></div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ═══ CAPACIDADES ═══ -->
-<section id="capacidades">
-  <div class="wrap">
-    <p class="eyebrow">Todo lo que hace</p>
-    <h2 class="h mt">Un SOC entero, cada pieza gobernada y medible.</h2>
-    <div class="caplist">
-      <div class="capitem"><div class="k">Priorizacion</div><div class="n">Scoring de riesgo</div><p>Puntua cada alerta por su riesgo real y deja subir solo lo critico. Cambios revisables con doble aprobacion.</p></div>
-      <div class="capitem"><div class="k">Aprendizaje</div><div class="n">Mejora continua</div><p>La priorizacion se afina sola con las decisiones de tus analistas. Trazable y sin sorpresas.</p></div>
-      <div class="capitem"><div class="k">Caza</div><div class="n">Threat hunting guiado</div><p>Busqueda proactiva de amenazas con hipotesis que apuntan a tus puntos ciegos.</p></div>
-      <div class="capitem"><div class="k">Contexto</div><div class="n">Memoria de investigacion</div><p>Conecta casos, indicadores, activos y actores, y reconoce cuando dos incidentes son el mismo adversario.</p></div>
-      <div class="capitem"><div class="k">Correlacion</div><div class="n">Campanas</div><p>Agrupa cientos de alertas sueltas en pocas campanas accionables: la bandeja por la que entra el analista.</p></div>
-      <div class="capitem"><div class="k">IA local</div><div class="n">Analista con IA</div><p>Veredicto, triage y narrativa del incidente, con la IA corriendo en tu propia infraestructura.</p></div>
-      <div class="capitem"><div class="k">Respuesta</div><div class="n">Contencion gobernada</div><p>Aisla y contiene el host afectado con doble aprobacion; nada se ejecuta sin autorizacion ni traza.</p></div>
-      <div class="capitem"><div class="k">Gobernanza</div><div class="n">Control y auditoria</div><p>Cada automatizacion se activa por separado, con registro completo de quien hizo que.</p></div>
-      <div class="capitem"><div class="k">Exposicion</div><div class="n">Vigilancia digital</div><p>Vigila credenciales filtradas, dominios que te suplantan y alteraciones de tus sitios.</p></div>
-      <div class="capitem"><div class="k">Operacion</div><div class="n">Tickets y portal</div><p>Gestion de tickets, base de conocimiento y un portal para el cliente sin exponer la consola del SOC.</p></div>
-      <div class="capitem"><div class="k">DFIR</div><div class="n">Activos y respuesta</div><p>Inventario de tus activos y acciones que llegan al endpoint de verdad, no solo alertas.</p></div>
-      <div class="capitem"><div class="k">Escala</div><div class="n">Multi-entorno</div><p>Opera varios entornos como uno solo, con la deteccion, la priorizacion y el contexto compartidos.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ INTEGRACIONES ═══ -->
-<section id="integraciones">
-  <div class="wrap">
-    <p class="eyebrow">Integraciones</p>
-    <h2 class="h mt">Habla con tu stack tal cual esta.</h2>
-    <p class="body dim mt-s" style="max-width:600px">Conectores agnosticos por categoria, sobre un catalogo de fuentes canonico. Sin atarte a ningun proveedor.</p>
-    <div class="integ">
-      <span>Cortafuegos</span><span>SIEM</span><span>IDS / IPS</span><span>Seguridad de correo</span><span>EDR</span><span>Control de red</span><span>Gestion de indicadores</span><span>Reputacion de IP y dominio</span><span>Exposicion en internet</span><span>Feeds de intel</span><span>Vulnerabilidades y CVE</span><span>Nodos de anonimato</span><span>SSO / OIDC</span>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ ARQUITECTURA ═══ -->
-<section id="arquitectura">
-  <div class="wrap two">
-    <div class="col-a">
-      <p class="eyebrow">Arquitectura</p>
-      <h2 class="h-lg mt">Tu propio motor de datos, no una caja negra en la nube.</h2>
-      <p class="body dim lead mt">Dos motores con roles claros: el repositorio analitico y el estado operativo. Accesos controlados por rol y la IA sirviendose local — todo sobre tu propia infraestructura.</p>
-    </div>
-    <div class="col-b">
-      <div class="layers">
-        <div class="layer"><div class="k">Recoleccion</div><div class="n">Ingesta continua</div><p>todas tus fuentes de seguridad, unificadas.</p></div>
-        <div class="layer"><div class="k">Almacenamiento</div><div class="n">Repositorio analitico</div><p>datos crudos y enriquecidos, consultables a escala.</p></div>
-        <div class="layer"><div class="k">Estado operativo</div><div class="n">Casos y flujo de trabajo</div><p>casos, campanas, tickets y aprobaciones.</p></div>
-        <div class="layer"><div class="k">Orquestacion</div><div class="n">Procesos automatizados</div><p>extraccion, enriquecimiento y consolidacion, programados.</p></div>
-        <div class="layer"><div class="k">Inteligencia</div><div class="n">IA local</div><p>veredicto, triage y narrativa sin sacar un dato.</p></div>
+  <section id="contrato">
+    <div class="wrap">
+      <p class="eyebrow">Contrato pull-only</p>
+      <div class="quote">
+        <blockquote><span class="g">LegacyHunt pide; el host decide.</span> El SOC ordena por un canal firmado, pero el endpoint conserva la última palabra y registra toda orden —incluidas las rechazadas.</blockquote>
+        <div class="src">— Sin "aislar host" en el contrato: ausente a propósito. La autonomía es gobernada, no ciega.</div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ═══ GOBERNANZA ═══ -->
-<section>
-  <div class="wrap">
-    <p class="eyebrow">Automatizacion gobernada</p>
-    <h2 class="h mt">La IA propone. El humano decide. Todo queda auditado.</h2>
-    <div class="gov3">
-      <div class="g"><div class="k">Apagado por defecto</div><div class="n">Cada capacidad nace en OFF</div><p>Se enciende desde Ajustes, con gate y un maestro global.</p></div>
-      <div class="g"><div class="k">Determinista</div><div class="n">Mismo historico, mismo score</div><p>Versionado y reproducible para el replay forense.</p></div>
-      <div class="g"><div class="k">Human-on-the-loop</div><div class="n">La etiqueta es humana</div><p>La IA sugiere veredicto y contencion; el analista aprueba.</p></div>
+  <section id="ecosistema">
+    <div class="wrap">
+      <p class="eyebrow">El ecosistema</p>
+      <h2 class="sec">Sensor → SOC → Gobierno</h2>
+      <p class="sub">LegacyHunt es el centro: recibe señal de los sensores, responde, y entrega evidencia y resultados a la capa de gobierno. Tres piezas, un solo flujo.</p>
+      <div class="flow">
+        <div class="node"><b>arl3tLiz</b><span>sensor de endpoint · EDR + deception</span></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>LegacyHunt</b><span>XDR/SOC · correlaciona y responde</span></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>GAMR</b><span>GRC · gobierna y prueba</span></div>
+      </div>
+      <ul class="list">
+        <li>Recibe inventario y casos de arl3tLiz (y de otros sensores) como metadatos.</li>
+        <li>Correlaciona multi-fuente y abre casos priorizados por score.</li>
+        <li>Responde con contención gobernada por anillos y aprobaciones.</li>
+        <li>Entrega outcomes y evidencia a GAMR para auditoría y cumplimiento.</li>
+      </ul>
     </div>
-  </div>
-</section>
+  </section>
+</main>
 
-<!-- ═══ CTA FINAL ═══ -->
-<section class="final">
-  <div class="wrap">
-    <p class="eyebrow">Empeza</p>
-    <h2 class="h-lg mt">Detecta lo obvio. Escala lo critico.</h2>
-    <div class="actions">
-      <a class="pill" href="mailto:info@legacy-roots.net?subject=Solicitar%20acceso%20a%20LegacyHunt">Solicitar acceso</a>
-      <button class="ghost" onclick="Arlet.open()">Preguntar a Arlet →</button>
-      <a class="ghost" href="informe-muestra.html">Ver informe de muestra →</a>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ FOOTER ═══ -->
 <footer>
-  <div class="wrap row">
-    <img src="logo-legacyhunt.png" alt="LegacyHunt — Threat Monitoring & Response">
-    <span class="fl">SOC on-premise · © <span id="yr"></span></span>
-    <span class="fl">Detectar · Priorizar · Cazar · Responder · Aprender</span>
+  <div class="wrap foot-in">
+    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Legacy<b>Hunt</b></div>
+    <div>Plataforma de <strong>Legacy Roots</strong> · arl3tLiz · LegacyHunt · GAMR</div>
   </div>
+  <div class="wrap center" style="margin-top:14px;color:#5f78a3;font-size:12.5px">Detecta en el borde · correlaciona en el centro · gobierna de forma continua.</div>
 </footer>
 
-<!-- ═══ ARLET — ASISTENTE SOC ═══ -->
-<button id="arlet-fab" class="pill" onclick="Arlet.toggle()" aria-label="Abrir asistente Arlet">
-  <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4 14 L10 5 L16 14 Z" fill="none" stroke="#06210a" stroke-width="1.7" stroke-linejoin="round"/></svg>
-  Asistente SOC
-</button>
-<div id="arlet-panel" role="dialog" aria-label="Arlet, asistente SOC">
-  <div class="ah">
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a0e14"/><path d="M8 20 L16 8 L24 20 Z" stroke="#5eead4" stroke-width="2" fill="none"/><circle cx="16" cy="18" r="2" fill="#5eead4"/></svg>
-    <div class="t">Arlet<small>Asistente SOC</small></div>
-    <button class="x" onclick="Arlet.close()" aria-label="Cerrar">✕</button>
-  </div>
-  <div id="arlet-log"></div>
-  <div class="chips" id="arlet-chips"></div>
-  <form class="ainput" onsubmit="return Arlet.submit(event)">
-    <input id="arlet-in" type="text" autocomplete="off" placeholder="¿Que buscas? p. ej. priorizar casos">
-    <button class="send" type="submit" aria-label="Enviar">→</button>
-  </form>
-</div>
-
-<script>
-document.getElementById('yr').textContent=new Date().getFullYear();
-
-/* ══ Constelacion de particulas (tonos de marca: verde / teal) ══ */
-(function(){
-  var COLS=['#4ade80','#5eead4','#7cffa8','#6fe9d0','#a3ffd0','#bfe8ff'];
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function part(x,y){return{x:x,y:y,r:1+Math.random()*1.5,rot:Math.random()*6.28,c:COLS[(Math.random()*COLS.length)|0],
-    tw:0.6+Math.random()*1.6,ph:Math.random()*6.28,ds:0.2+Math.random()*0.5,dr:1+Math.random()*2.4,rs:(Math.random()-0.5)*0.6,base:0.5+Math.random()*0.45};}
-  function tri(ctx,x,y,r,rot,c,a){ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=1;ctx.beginPath();
-    for(var k=0;k<3;k++){var ang=rot+k*2.094,px=x+Math.cos(ang)*r,py=y+Math.sin(ang)*r;k?ctx.lineTo(px,py):ctx.moveTo(px,py);}
-    ctx.closePath();ctx.stroke();}
-  function brain(W,H){
-    var lobes=[[0.5,0.5,0.42],[0.34,0.45,0.26],[0.66,0.45,0.26],[0.5,0.64,0.3],[0.4,0.61,0.22],[0.6,0.61,0.22],[0.5,0.37,0.2]];
-    var neg=[0.5,0.34,0.14];
-    function inside(nx,ny){var f=0,i,dx,dy;for(i=0;i<lobes.length;i++){dx=nx-lobes[i][0];dy=ny-lobes[i][1];f+=Math.exp(-(dx*dx+dy*dy)/(2*lobes[i][2]*lobes[i][2]*0.25));}
-      dx=nx-neg[0];dy=ny-neg[1];f-=1.1*Math.exp(-(dx*dx+dy*dy)/(2*neg[2]*neg[2]*0.25));return f>0.9;}
-    var out=[],tries=0,N=Math.round(Math.min(1100,W*2.4));
-    while(out.length<N&&tries<N*40){tries++;var nx=Math.random(),ny=0.18+Math.random()*0.74;if(!inside(nx,ny))continue;out.push(part(nx*W,ny*H));}
-    return out;
-  }
-  function ambient(W,H){var N=Math.round(Math.min(120,W*H/11000)),out=[],i;for(i=0;i<N;i++){var p=part(Math.random()*W,Math.random()*H);p.base*=0.42;p.dr*=2;out.push(p);}return out;}
-  function field(canvas,make,ampAlpha){
-    var ctx=canvas.getContext('2d'),parts=[],W=0,H=0,dpr=Math.min(devicePixelRatio||1,2),t=0;
-    function size(){var r=canvas.getBoundingClientRect();W=r.width;H=r.height;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);parts=make(W,H);}
-    function frame(){t+=0.016;ctx.clearRect(0,0,W,H);for(var i=0;i<parts.length;i++){var p=parts[i];
-      var a=(0.3+0.45*(0.5+0.5*Math.sin(t*p.tw+p.ph)))*p.base*ampAlpha;
-      var dx=Math.cos(t*p.ds+p.ph)*p.dr,dy=Math.sin(t*p.ds*1.3+p.ph)*p.dr;
-      tri(ctx,p.x+dx,p.y+dy,p.r,p.rot+t*p.rs,p.c,a);}requestAnimationFrame(frame);}
-    size();var to;addEventListener('resize',function(){clearTimeout(to);to=setTimeout(size,180);});
-    if(reduce){ctx.clearRect(0,0,W,H);for(var i=0;i<parts.length;i++){var p=parts[i];tri(ctx,p.x,p.y,p.r,p.rot,p.c,0.55*p.base*ampAlpha);}}
-    else frame();
-  }
-  var b=document.getElementById('brain'); if(b) field(b,brain,1);
-  var a=document.getElementById('amb'); if(a) field(a,ambient,0.5);
-})();
-
-/* ══ Nav activo por seccion ══ */
-(function(){
-  var links=[].slice.call(document.querySelectorAll('.navlinks a[href^="#"]'));
-  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));}).filter(Boolean);
-  addEventListener('scroll',function(){var cur='';secs.forEach(function(s){if(s.getBoundingClientRect().top<=110)cur='#'+s.id;});
-    links.forEach(function(a){a.classList.toggle('now',a.getAttribute('href')===cur);});},{passive:true});
-  document.querySelectorAll('.navlinks a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('nl').classList.remove('open');});});
-})();
-
-/* ══ Arlet — asistente SOC ══ */
-var Arlet=(function(){
-  var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');};
-  var INTENTS=[
-    {k:['detect','detecc','fuente','correo','cortafuego','firewall','siem','ids','ips','indicador','alerta','log'],
-     t:'Deteccion',a:'Correlacionamos todas tus fuentes de seguridad, extraemos indicadores y los enriquecemos con inteligencia. Mira el pipeline y las 4 disciplinas.',go:'#pipeline',lbl:'Ver el pipeline'},
-    {k:['prior','scoring','score','calibr','peso','umbral','ruido','aprend','learning','sombra','falso positivo','fp'],
-     t:'Priorizacion',a:'El motor de scoring pondera evidencia, tecnicas, contexto e inteligencia — y se afina solo leyendo los veredictos del analista.',go:'#calibrador',lbl:'Ver el calibrador'},
-    {k:['caza','hunt','hunting','hipotesis','hipotes','punto ciego','pivote','dato','tecnica','adversario'],
-     t:'Threat hunting',a:'Busqueda proactiva sobre tu propio dato con hipotesis dirigidas a los puntos ciegos. Cierra el circulo caza→etiqueta→recalibra.',go:'#hunting',lbl:'Ver threat hunting'},
-    {k:['ia','llm','arlet','modelo','veredicto','triage','narrativa','local','inteligencia artificial'],
-     t:'IA local',a:'La IA local da veredicto, triage y narrativa con el modelo corriendo en tu propia infraestructura. Ni un dato sale a la nube.',go:'#arlet',lbl:'Ver la IA local'},
-    {k:['respuesta','conten','edr','red','aisl','bloque','playbook','host','endpoint'],
-     t:'Respuesta',a:'Aislamos y contenemos el host afectado, con doble aprobacion. Nada se ejecuta sin autorizacion ni traza.',go:'#capacidades',lbl:'Ver capacidades'},
-    {k:['memoria','campana','campania','correlacion','actor','dedup','vigilan','suplant','sitio','osint','ticket','portal','dfir','activo','inventario','entorno','escala'],
-     t:'Capacidades',a:'Memoria de investigacion, campanas, vigilancia digital, tickets y portal, DFIR, multi-entorno... aqui esta el mapa completo.',go:'#capacidades',lbl:'Ver todas las capacidades'},
-    {k:['gobern','csf','auditor','rbac','rol','automatiz','interruptor','apagad','doble llave','compliance','cumplim'],
-     t:'Gobernanza',a:'Cada automatizacion nace apagada, es determinista y auditada. La IA propone; el humano decide.',go:'#capacidades',lbl:'Ver gobernanza'},
-    {k:['arquitect','repositorio','infra','on premise','onpremise','oidc','sso','base de dato','motor de dato'],
-     t:'Arquitectura',a:'Dos motores de datos con roles claros — repositorio analitico y estado operativo — sobre tu propia infraestructura.',go:'#arquitectura',lbl:'Ver la arquitectura'},
-    {k:['integr','stack','conector','reputacion','exposicion','feed','cve','vulnerab','anonimato','intel'],
-     t:'Integraciones',a:'Hablamos con tu stack tal cual esta, por categoria y sin atarte a ningun proveedor. Aqui la lista.',go:'#integraciones',lbl:'Ver integraciones'},
-    {k:['informe','reporte','ejemplo','muestra','pdf','como se ve','sample'],
-     t:'Informe de muestra',a:'Mira un informe de incidente de ejemplo, tal como lo entrega la plataforma.',go:'informe-muestra.html',lbl:'Abrir informe de muestra'},
-    {k:['acceso','contact','contacto','demo','precio','coste','costo','comprar','contrat','hablar','vender','prueba'],
-     t:'Solicitar acceso',a:'Escribinos y coordinamos una demo del SOC. Podemos desplegar una instancia limpia para tu equipo.',go:'mailto:info@legacy-roots.net?subject=Solicitar%20acceso%20a%20LegacyHunt',lbl:'Solicitar acceso'}
-  ];
-  var CHIPS=[['Deteccion','detectar'],['Priorizacion','priorizar casos'],['Threat hunting','caza'],['IA local','ia local'],['Arquitectura','arquitectura'],['Ver informe','informe'],['Solicitar acceso','acceso']];
-  var panel,log,input,chipbox,greeted=false;
-  function el(){panel=document.getElementById('arlet-panel');log=document.getElementById('arlet-log');input=document.getElementById('arlet-in');chipbox=document.getElementById('arlet-chips');}
-  function scroll(){log.scrollTop=log.scrollHeight;}
-  function say(html){var d=document.createElement('div');d.className='msg a';d.innerHTML='<span class="who">Arlet</span>'+html;log.appendChild(d);scroll();return d;}
-  function user(txt){var d=document.createElement('div');d.className='msg u';d.textContent=txt;log.appendChild(d);scroll();}
-  function goBtn(intent){
-    if(/^(mailto:|https?:|.*\.html)/.test(intent.go)){return '<a class="pill go" href="'+intent.go+'">'+intent.lbl+'</a>';}
-    return '<button class="pill go" onclick="Arlet.goto(\''+intent.go+'\')">'+intent.lbl+' →</button>';
-  }
-  function match(q){var n=norm(q),best=null,bs=0;INTENTS.forEach(function(it){var s=0;it.k.forEach(function(w){if(n.indexOf(w)>=0)s++;});if(s>bs){bs=s;best=it;}});return bs>0?best:null;}
-  function answer(q){var it=match(q);
-    if(it){say(it.a+'<div>'+goBtn(it)+'</div>');}
-    else{say('No estoy segura de eso, pero puedo llevarte a lo principal. Elegi una pista o proba con: <span class="teal">detectar, priorizar, cazar, arquitectura</span>.');renderChips();}
-  }
-  function renderChips(){chipbox.innerHTML='';CHIPS.forEach(function(c){var b=document.createElement('button');b.textContent=c[0];b.onclick=function(){user(c[0]);answer(c[1]);};chipbox.appendChild(b);});}
-  function greet(){if(greeted)return;greeted=true;say('Hola, soy <b>Arlet</b>. Te ayudo a encontrar lo que buscas en LegacyHunt. Contame que necesitas — o toca una pista.');renderChips();}
-  return {
-    toggle:function(){el();panel.classList.contains('open')?this.close():this.open();},
-    open:function(){el();panel.classList.add('open');greet();setTimeout(function(){input.focus();},60);},
-    close:function(){el();panel.classList.remove('open');},
-    submit:function(e){e.preventDefault();var v=input.value.trim();if(!v)return false;user(v);input.value='';answer(v);return false;},
-    goto:function(id){var t=document.querySelector(id);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});this.close();}
-  };
-})();
-addEventListener('keydown',function(e){if(e.key==='Escape')Arlet.close();});
-</script>
 </body>
 </html>
